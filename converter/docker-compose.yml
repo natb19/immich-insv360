@@ -1,0 +1,24 @@
+# Optional: permanent stitched copies of .insv videos (see README, "Optional converter").
+#   cp .env.example .env   # add an API key and your Immich UPLOAD_LOCATION
+#   docker compose up -d --build
+name: immich-insv360-converter
+
+services:
+  insv360-converter:
+    build: .
+    container_name: immich_insv360_converter
+    env_file: .env
+    volumes:
+      # Same folder as UPLOAD_LOCATION in Immich's .env, read-only
+      - ${UPLOAD_LOCATION:?set UPLOAD_LOCATION in .env}:/data:ro
+      - ./work:/work
+      - ./state:/state
+    restart: unless-stopped
+    networks:
+      - immich
+
+networks:
+  immich:
+    # Immich's default network; check with `docker network ls` if your stack has another name
+    name: ${IMMICH_NETWORK:-immich_default}
+    external: true

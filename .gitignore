@@ -1,0 +1,4 @@
+.env
+converter/work/
+converter/state/
+__pycache__/

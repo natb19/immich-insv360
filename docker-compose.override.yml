@@ -1,0 +1,23 @@
+# Immich INSV 360 player
+#
+# Put this file and the `insv360` folder next to Immich's docker-compose.yml, then run:
+#   docker compose up -d
+# Docker Compose merges this file into Immich's own compose file automatically,
+# so you don't have to edit Immich's file.
+#
+# What it does: mounts the player script into Immich's web folder and, each time the
+# container starts, adds one <script> tag for it to Immich's index.html before Immich
+# starts as usual. To uninstall, delete this file and run `docker compose up -d`.
+#
+# If you already have a docker-compose.override.yml, copy the two keys below into it.
+
+services:
+  immich-server:
+    volumes:
+      - ./insv360:/build/www/custom:ro
+    command:
+      - >-
+        f=/build/www/index.html;
+        grep -q insv360 $$f || sed -i 's#</head>#<script src="/custom/insv360.user.js" defer></script></head>#' $$f;
+        rm -f $$f.gz $$f.br;
+        exec start.sh
